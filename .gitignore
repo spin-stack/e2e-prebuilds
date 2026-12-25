@@ -1,1 +1,3 @@
 .spin-create-commit
+cache/
+node_modules/

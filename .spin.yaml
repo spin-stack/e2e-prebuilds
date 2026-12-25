@@ -3,5 +3,11 @@ tasks:
   create:
     cmds:
       - echo "e2e-prebuilds create ran"
-      # The commit create ran at, which the lane compares with the prebuild's.
-      - git rev-parse HEAD > .spin-create-commit
+      # Go, Node and what the repository depends on, as a project's own create task installs them.
+      # Their documentation and tests hold private keys and passwords in URLs, all published.
+      - curl -fsSL --retry 5 https://go.dev/dl/go1.27.5.linux-amd64.tar.gz | tar -C /usr/local -xz
+      - curl -fsSL --retry 5 https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz | tar -C /usr/local --strip-components=1 -xJ
+      - /usr/local/go/bin/go mod download
+      - npm ci --no-audit --no-fund
+      # What a larger project's dependencies come to: more than 100,000 files in all.
+      - mkdir -p cache && seq 1 90000 | split -l 1 -a 5 - cache/f
